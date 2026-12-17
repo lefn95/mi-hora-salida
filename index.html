@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Mi Hora de Salida</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1451cf">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f5fa;
+      text-align: center;
+      padding: 30px 15px;
+    }
+
+    .app {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      max-width: 350px;
+      margin: auto;
+      box-shadow: 0 4px 15px #0001;
+    }
+
+    input {
+      font-size: 25px;
+      padding: 12px;
+      margin: 15px 0;
+    }
+
+    button {
+      background: #1451cf;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #resultado {
+      color: #1451cf;
+      font-size: 36px;
+      font-weight: bold;
+      margin-top: 25px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+    <h2>Mi Hora de Salida</h2>
+
+    <p>Hora de entrada</p>
+
+    <input type="time" id="entrada" value="07:00">
+
+    <br>
+
+    <button onclick="usarHoraActual()">
+      Usar hora actual
+    </button>
+
+    <p>Jornada: 8 horas y 48 minutos</p>
+
+    <h3>Hora de salida</h3>
+
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+    const entrada = document.getElementById("entrada");
+    const resultado = document.getElementById("resultado");
+
+    function calcular() {
+      if (!entrada.value) {
+        resultado.textContent = "Selecciona una hora";
+        return;
+      }
+
+      const [horas, minutos] =
+        entrada.value.split(":").map(Number);
+
+      const total = horas * 60 + minutos + 528;
+
+      const horaSalida = Math.floor(total / 60) % 24;
+      const minutoSalida = total % 60;
+
+      const periodo = horaSalida >= 12 ? "p. m." : "a. m.";
+      const hora12 = horaSalida % 12 || 12;
+
+      resultado.textContent =
+        hora12 + ":" +
+        String(minutoSalida).padStart(2, "0") +
+        " " + periodo +
+        (total >= 1440 ? " (día siguiente)" : "");
+    }
+
+    function usarHoraActual() {
+      const ahora = new Date();
+
+      entrada.value =
+        String(ahora.getHours()).padStart(2, "0") +
+        ":" +
+        String(ahora.getMinutes()).padStart(2, "0");
+
+      calcular();
+    }
+
+    entrada.addEventListener("input", calcular);
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+
+    calcular();
+  </script>
+
+</body>
+</html>
